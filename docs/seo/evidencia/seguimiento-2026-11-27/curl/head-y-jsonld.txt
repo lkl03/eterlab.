@@ -1,0 +1,24 @@
+== home (HTTP 200, UA Googlebot, 2026-11-27)
+title: eterlab. — estudio de diseño y desarrollo web en Buenos Aires
+description: Estudio de diseño y desarrollo web en Buenos Aires: sitios a medida, rebranding, dashboards y productos digitales. Trabajos para JINETES, Lippia, Bioprotece y KIVNON SAS.
+canonical: ['https://eterlab.co']
+robots: ['index, follow']
+bloques JSON-LD: 2 ['Organization', 'WebSite']
+== work (HTTP 200, UA Googlebot, 2026-11-27)
+title: Trabajos: casos de diseño y desarrollo web – eterlab.
+description: Casos de diseño y desarrollo web de eterlab.: JINETES, Lippia, Bioprotece S.A., KIVNON SAS, Warriors Sport Arg, DV Legales y Bioprotece3D.
+canonical: ['https://eterlab.co/work']
+robots: ['index, follow']
+bloques JSON-LD: 2 ['Organization', 'WebSite']
+== work_jinetes (HTTP 200, UA Googlebot, 2026-11-27)
+title: JINETES: caso de diseño y desarrollo web – eterlab.
+description: Sitio web para JINETES, la agencia de publicidad argentina fundada por Salvador Posse y Joaquín Vázquez Blanco. Diseño y desarrollo a medida para llevar su identidad a la web, desde que entrás hasta que salís.
+canonical: ['https://eterlab.co/work/jinetes']
+robots: ['index, follow']
+bloques JSON-LD: 4 ['Organization', 'WebSite', 'CreativeWork', 'BreadcrumbList']
+== work_lippia (HTTP 200, UA Googlebot, 2026-11-27)
+title: Lippia: caso de diseño y desarrollo web – eterlab.
+description: Web para Lippia — pastas frescas artesanales hechas a mano por Eva. Una carta con carrito que arma el pedido y lo manda por WhatsApp, con precios sincronizados desde nodo.
+canonical: ['https://eterlab.co/work/lippia']
+robots: ['index, follow']
+bloques JSON-LD: 4 ['Organization', 'WebSite', 'CreativeWork', 'BreadcrumbList']
