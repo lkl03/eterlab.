@@ -7,6 +7,11 @@
 import { MARKDOWN_CONTENT_TYPE, markdownPaths, resolveMarkdown } from "../../../lib/markdown";
 import { SITE_URL } from "../../../lib/site";
 
+// Regenerated in the background (ISR), like Promptea's twins: a build-time
+// prerender is served by Vercel with its own Vary header, a regenerated one
+// keeps the `Vary: Accept` set below.
+export const revalidate = 300;
+
 export function generateStaticParams() {
   return markdownPaths().map((path) => ({ path }));
 }
