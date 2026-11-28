@@ -4,18 +4,12 @@
 // results that the site doesn't state.
 import { COPY } from "../../lib/i18n";
 import { SITE, SITE_URL } from "../../lib/site";
+import { PRODUCTS } from "../../lib/products";
 import { CLIENT_WORKS } from "../../lib/work";
 
 export const dynamic = "force-static";
 
 const es = COPY.es;
-
-// Same products and URLs as the "proyectos." section on the home page.
-const PRODUCTS = [
-  { name: "promptea.me", url: "https://promptea.me", badge: es.projects.cards.promptea.badge, desc: es.projects.cards.promptea.desc },
-  { name: "moonlight web designs", url: "https://moonlightwebdesigns.com/", badge: es.projects.cards.moonlight.badge, desc: es.projects.cards.moonlight.desc },
-  { name: "nodo", url: "https://nodoar.app", badge: es.projects.cards.nodo.badge, desc: es.projects.cards.nodo.desc },
-];
 
 function build(): string {
   const social = es.footer.social;
@@ -54,6 +48,14 @@ function build(): string {
     `- [Inicio](${SITE_URL}/)`,
     `- [Trabajos](${SITE_URL}/work)`,
     `- [Sitemap](${SITE_URL}/sitemap.xml)`,
+    "",
+    "## Versiones en markdown",
+    "",
+    "Cada página tiene una versión en markdown: la misma URL terminada en .md, o la misma URL pedida con `Accept: text/markdown`.",
+    "",
+    `- [Inicio](${SITE_URL}/index.md)`,
+    `- [Trabajos](${SITE_URL}/work.md)`,
+    ...CLIENT_WORKS.map((w) => `- [${w.title}](${SITE_URL}/work/${w.slug}.md)`),
     "",
   ];
   return lines.join("\n");

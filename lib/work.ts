@@ -945,3 +945,11 @@ export function getWorkBySlug(slug: string): Work | undefined {
 
 
 
+/** /work's <title> (the root layout's template adds " – eterlab.") and description. */
+export const WORK_INDEX_TITLE = "Trabajos: casos de diseño y desarrollo web";
+
+const CASE_NAMES = CLIENT_WORKS.map((w) => w.title);
+const CASE_LIST =
+  CASE_NAMES.length > 1 ? `${CASE_NAMES.slice(0, -1).join(", ")} y ${CASE_NAMES[CASE_NAMES.length - 1]}` : CASE_NAMES.join("");
+
+export const WORK_INDEX_DESCRIPTION = `Casos de diseño y desarrollo web de eterlab.: ${CASE_LIST}.`;

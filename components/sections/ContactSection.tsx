@@ -15,6 +15,16 @@ type Props = {
 
 const EASE: [number, number, number, number] = [0.76, 0, 0.24, 1];
 
+// WebMCP (an early Chrome proposal): these attributes describe the form as a
+// tool a browser agent can fill in for its user. Browsers without WebMCP
+// ignore them. No `toolautosubmit`: the person still presses "enviar".
+const WEBMCP_FORM = {
+  toolname: "contact_eterlab",
+  tooldescription:
+    "Send a message to eterlab., a web design and development studio in Buenos Aires, Argentina. They reply by email.",
+};
+const webmcpParam = (description: string) => ({ toolparamdescription: description });
+
 export default function ContactSection({ lang }: Props) {
   const c = COPY[lang];
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -71,9 +81,18 @@ export default function ContactSection({ lang }: Props) {
             viewport={{ once: true, margin: "-12% 0px -12% 0px" }}
             transition={{ duration: 0.85, ease: EASE, delay: 0.08 }}
             className="rounded-[30px] border border-ink/10 bg-white/70 p-7 shadow-[0_18px_90px_rgba(17,17,26,0.10)] backdrop-blur sm:p-9"
+            {...WEBMCP_FORM}
             onSubmit={async (e) => {
               e.preventDefault();
               if (status === "sending") return;
+
+              // Read the fields from the form itself: an agent filling it in
+              // (WebMCP) may set the values without React seeing an input event.
+              const data = new FormData(e.currentTarget);
+              const field = (key: string, fallback: string) => {
+                const v = data.get(key);
+                return typeof v === "string" && v.trim() ? v : fallback;
+              };
 
               setStatus("sending");
               try {
@@ -82,10 +101,10 @@ export default function ContactSection({ lang }: Props) {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
                   body: JSON.stringify({
-                    name,
-                    email,
+                    name: field("name", name),
+                    email: field("email", email),
                     subject: subjectLabel,
-                    message,
+                    message: field("message", message),
                   }),
                 });
 
@@ -109,6 +128,7 @@ export default function ContactSection({ lang }: Props) {
                   type="text"
                   name="name"
                   autoComplete="name"
+                  {...webmcpParam("Name of the person writing")}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                 />
@@ -122,6 +142,7 @@ export default function ContactSection({ lang }: Props) {
                   type="email"
                   name="email"
                   autoComplete="email"
+                  {...webmcpParam("Required. Email address eterlab. should reply to")}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
@@ -154,6 +175,7 @@ export default function ContactSection({ lang }: Props) {
                   className="min-h-[140px] resize-none rounded-2xl border border-ink/10 bg-paper px-4 py-3 text-sm text-ink outline-none transition focus:border-ink/20 focus:ring-2 focus:ring-ink/10"
                   placeholder={c.contact.messagePlaceholder}
                   name="message"
+                  {...webmcpParam("Required. What the person is building and what they need help with: scope, timeline, links")}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                 />

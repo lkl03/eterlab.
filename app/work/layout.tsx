@@ -1,18 +1,13 @@
 import type { Metadata } from "next";
-import { CLIENT_WORKS } from "../../lib/work";
-
-// The root layout's template appends " – eterlab.", so the title here is bare.
-const TITLE = "Trabajos: casos de diseño y desarrollo web";
-
-const names = CLIENT_WORKS.map((w) => w.title);
-const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} y ${names[names.length - 1]}` : names.join("");
-const DESCRIPTION = `Casos de diseño y desarrollo web de eterlab.: ${list}.`;
+import { WORK_INDEX_DESCRIPTION as DESCRIPTION, WORK_INDEX_TITLE as TITLE } from "../../lib/work";
 
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: {
     canonical: "/work",
+    // The markdown twin of this page (lib/markdown.ts), for AI agents.
+    types: { "text/markdown": "/work.md" },
   },
   openGraph: {
     type: "website",
