@@ -46,6 +46,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description,
     alternates: {
       canonical,
+      // The case's markdown twin (lib/markdown.ts), for AI agents.
+      types: { "text/markdown": `${canonical}.md` },
     },
     openGraph: {
       type: "article",

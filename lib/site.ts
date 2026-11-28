@@ -19,7 +19,7 @@ export const SITE_LOCATION = {
 
 export const SITE = {
   name: "eterlab",
-  // TODO: cambiá este email por el real.
+  // Confirmed by the owner on 28/11/2026 (also published in llms.txt and the markdown twins).
   email: "contact.eterlab@gmail.com",
   links: {
     promptea: "https://promptea.me",

@@ -28,6 +28,9 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
   alternates: {
     canonical: "/",
+    // The home's markdown twin (lib/markdown.ts), for AI agents. /work and each
+    // case set their own alternates, which replace these.
+    types: { "text/markdown": "/index.md" },
   },
   openGraph: {
     type: "website",
