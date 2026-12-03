@@ -459,11 +459,11 @@ export const WORKS: Work[] = [
       en: "client website",
     },
     summary: {
-      es: "Web para Lippia — pastas frescas artesanales hechas a mano por Eva. Una carta con carrito que arma el pedido y lo manda por WhatsApp, con precios sincronizados desde nodo.",
-      en: "Website for Lippia — fresh, handmade pasta by Eva. A menu with a cart that builds the order and sends it over WhatsApp, with prices synced from nodo.",
+      es: "Web para Lippia — pastas frescas artesanales hechas a mano por Eva. Una carta con carrito que arma el pedido y lo manda por WhatsApp.",
+      en: "Website for Lippia — fresh, handmade pasta by Eva. A menu with a cart that builds the order and sends it over WhatsApp.",
     },
     year: "2026",
-    updatedAt: "2026-10-30",
+    updatedAt: "2026-12-03",
     role: {
       es: "diseño • desarrollo • seo",
       en: "design • development • seo",
@@ -494,12 +494,10 @@ Every order came in over WhatsApp and Instagram, with the menu as a photo. She n
         body: {
           es: `- Landing de una sola página con identidad cálida: crema, bordó y lila, Fraunces + Jost, y las fotos reales de la cocina de Eva.
 - Carta inmersiva con carrito: elegís variedad y tamaño, y el pedido sale a WhatsApp ya escrito, con el detalle y un total estimado.
-- Precios sincronizados desde el catálogo de nodo: Eva los cambia ahí y la web se actualiza sola.
 - Galería full-bleed con parallax, sección "Quién cocina" y feed de Instagram.
 - SEO/GEO desde el lanzamiento: dominio propio, datos estructurados, Search Console y Vercel Analytics.`,
           en: `- A single-page landing with a warm identity: cream, maroon and lilac, Fraunces + Jost, and real photos from Eva's kitchen.
 - An immersive menu with a cart: pick a variety and size, and the order goes out to WhatsApp already written, with the detail and an estimated total.
-- Prices synced from the nodo catalog: Eva changes them there and the site updates on its own.
 - A full-bleed parallax gallery, a "who's cooking" section and an Instagram feed.
 - SEO/GEO from day one: own domain, structured data, Search Console and Vercel Analytics.`,
         },

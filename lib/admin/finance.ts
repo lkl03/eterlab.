@@ -9,11 +9,18 @@
  * Env:
  *   MP_ACCESS_TOKEN       access token of the MercadoPago app used by the admin
  *   META_ADS_TOKEN        Meta system-user token with ads_read
- *   META_AD_ACCOUNT_IDS   optional, comma-separated ad account ids (defaults to nodo's two)
+ *   META_AD_ACCOUNT_IDS   comma-separated ad account ids; without it there are no ads to show
  *   META_GRAPH_VERSION    optional, defaults to v23.0
  */
 
-export type Product = "nodo" | "eterlab" | "otro";
+export type Product = "eterlab" | "otro";
+
+/**
+ * nodo was discontinued in December 2026. Its subscriptions stay out of the
+ * panel (list, MRR and ARR); one still charging is only counted, so the view
+ * can flag it.
+ */
+const DISCONTINUED = /\bnodo\b/i;
 
 /** One real charge of a subscription, with what MercadoPago kept. */
 export type Charge = {
@@ -100,7 +107,13 @@ type SourceStatus = "ok" | "not_configured" | "auth_error" | "error";
 
 export type FinancePayload = {
   fetchedAt: number;
-  mp: { status: SourceStatus; subscriptions: Subscription[]; revenue: RevenueByCurrency[] };
+  mp: {
+    status: SourceStatus;
+    subscriptions: Subscription[];
+    revenue: RevenueByCurrency[];
+    /** Subscriptions of a discontinued product that MercadoPago still charges. */
+    discontinuedActive: number;
+  };
   meta: {
     status: SourceStatus;
     campaigns: Campaign[];
@@ -110,17 +123,10 @@ export type FinancePayload = {
 };
 
 const CACHE_TTL_MS = 5 * 60_000;
-const DEFAULT_AD_ACCOUNTS = ["287949821825872", "2517150942110792"];
-// Labels for accounts whose Meta name is empty or just the id.
-const ACCOUNT_LABELS: Record<string, string> = {
-  "287949821825872": "nodo (ARS)",
-  "2517150942110792": "nodo (USD)",
-};
 
 /* ── Shared ──────────────────────────────────────────────────────────────── */
 export function productFrom(...texts: Array<string | null | undefined>): Product {
   const t = texts.filter(Boolean).join(" ");
-  if (/\bnodo\b/i.test(t)) return "nodo";
   if (/eterlab/i.test(t)) return "eterlab";
   return "otro";
 }
@@ -322,7 +328,7 @@ async function loadCharges(preapprovalId: string, token: string): Promise<Charge
 
 async function loadMercadoPago(): Promise<FinancePayload["mp"]> {
   const token = process.env.MP_ACCESS_TOKEN?.trim();
-  if (!token) return { status: "not_configured", subscriptions: [], revenue: [] };
+  if (!token) return { status: "not_configured", subscriptions: [], revenue: [], discontinuedActive: 0 };
 
   try {
     const all: MpPreapproval[] = [];
@@ -331,25 +337,31 @@ async function loadMercadoPago(): Promise<FinancePayload["mp"]> {
         `https://api.mercadopago.com/preapproval/search?limit=100&offset=${offset}&sort=date_created:desc`,
         { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" },
       );
-      if (res.status === 401 || res.status === 403) return { status: "auth_error", subscriptions: [], revenue: [] };
+      if (res.status === 401 || res.status === 403) {
+        return { status: "auth_error", subscriptions: [], revenue: [], discontinuedActive: 0 };
+      }
       if (!res.ok) throw new Error(`mercadopago ${res.status}`);
       const page = (await res.json()) as { results?: MpPreapproval[] };
       all.push(...(page.results ?? []));
       if (!page.results || page.results.length < 100) break;
     }
 
+    const discontinued = (p: MpPreapproval) => DISCONTINUED.test(`${p.reason ?? ""} ${p.external_reference ?? ""}`);
+    const discontinuedActive = all.filter((p) => discontinued(p) && p.status === "authorized").length;
+
     const subscriptions: Subscription[] = [];
     for (const p of all) {
+      if (discontinued(p)) continue;
       const sub = toSubscription(p);
       // Only subscriptions that already charged have payments to read.
       subscriptions.push(sub.chargedCount ? withCharges(sub, await loadCharges(p.id, token)) : sub);
     }
     const order = (s: Subscription) => (s.active ? 0 : s.status === "paused" || s.status === "pending" ? 1 : 2);
     subscriptions.sort((a, b) => order(a) - order(b) || (b.monthly ?? 0) - (a.monthly ?? 0));
-    return { status: "ok", subscriptions, revenue: summarizeRevenue(subscriptions) };
+    return { status: "ok", subscriptions, revenue: summarizeRevenue(subscriptions), discontinuedActive };
   } catch (err) {
     console.error("[admin/finance] mercadopago", err);
-    return { status: "error", subscriptions: [], revenue: [] };
+    return { status: "error", subscriptions: [], revenue: [], discontinuedActive: 0 };
   }
 }
 
@@ -434,7 +446,7 @@ async function loadAccount(accountId: string, token: string) {
   const acct = await graph<{ name?: string; currency?: string }>(`act_${accountId}?fields=name,currency`, token);
   const currency = acct.currency ?? "USD";
   const minor = NO_MINOR_UNIT.has(currency) ? 1 : 100;
-  const accountName = acct.name && acct.name !== accountId ? acct.name : (ACCOUNT_LABELS[accountId] ?? accountId);
+  const accountName = acct.name && acct.name !== accountId ? acct.name : accountId;
 
   const [list, total, month] = await Promise.all([
     graph<{ data?: GraphCampaign[] }>(
@@ -460,8 +472,7 @@ async function loadAccount(accountId: string, token: string) {
       accountId,
       accountName,
       currency,
-      // The campaign name decides; the account only breaks a tie (nodo's account
-      // also holds unrelated 2022 Marketplace promos).
+      // The campaign name decides; the account only breaks a tie.
       product: byName !== "otro" ? byName : productFrom(accountName),
       status,
       statusLabel: META_STATUS[status] ?? status,
@@ -497,10 +508,12 @@ async function loadMeta(): Promise<FinancePayload["meta"]> {
   const token = process.env.META_ADS_TOKEN?.trim();
   if (!token) return { status: "not_configured", campaigns: [], spend: [], accounts: [] };
 
-  const ids = (process.env.META_AD_ACCOUNT_IDS ?? DEFAULT_AD_ACCOUNTS.join(","))
+  const ids = (process.env.META_AD_ACCOUNT_IDS ?? "")
     .split(",")
     .map((id) => id.trim().replace(/^act_/, ""))
     .filter(Boolean);
+  // No ad accounts of our own yet: nothing to read, and nothing is broken.
+  if (ids.length === 0) return { status: "ok", campaigns: [], spend: [], accounts: [] };
 
   const results = await Promise.allSettled(ids.map((id) => loadAccount(id, token)));
   const accounts: FinancePayload["meta"]["accounts"] = [];

@@ -1,7 +1,7 @@
 /**
  * Admin panel auth — SERVER ONLY.
  *
- * Same scheme as the nodo admin: email allow-list + numeric PIN + TOTP
+ * Email allow-list + numeric PIN + TOTP
  * (Google Authenticator), with signed httpOnly session / remembered-device
  * cookies. Never import this from a client component.
  *
