@@ -39,7 +39,7 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 Panel interno que muestra la **Client Checklist** (Google Sheet) como dashboard. Solo lectura: los cambios se hacen en el Sheet y el panel los toma en vivo (caché de 60 s; el botón de actualizar fuerza la lectura).
 
-**Login** — mismo esquema que el admin de nodo: email autorizado + PIN + código de Google Authenticator (TOTP), con "recordar este dispositivo 30 días". Sesión de 8 h en cookie httpOnly firmada. Rate limit de 10 intentos / 15 min por IP (en memoria, por instancia).
+**Login** — email autorizado + PIN + código de Google Authenticator (TOTP), con "recordar este dispositivo 30 días". Sesión de 8 h en cookie httpOnly firmada. Rate limit de 10 intentos / 15 min por IP (en memoria, por instancia).
 
 **Datos** — una service account de Google Cloud (`checklist-reader@eterlab-admin-lkl.iam.gserviceaccount.com`, proyecto `eterlab-admin-lkl`) lee el Sheet con scope `spreadsheets.readonly`. El Sheet sigue privado: solo hay que compartirlo con ese email como **Lector**. Las columnas se reconocen por nombre de encabezado, así que se pueden reordenar o agregar columnas sin romper el panel.
 
@@ -54,15 +54,15 @@ Panel interno que muestra la **Client Checklist** (Google Sheet) como dashboard.
 
 ### Finanzas (`/admin?vista=finanzas`)
 
-- **Ingresos recurrentes:** suscripciones de MercadoPago (`/preapproval/search`). Solo las `authorized` suman al MRR; el monto se normaliza a un mes según la frecuencia. ARR = MRR × 12. El producto sale del motivo de la suscripción ("nodo …" / "eterlab. …").
-- **Ads:** campañas de Meta de las cuentas publicitarias de nodo, con el gasto del mes y el histórico. El producto sale del nombre de la campaña y, si no lo dice, de la cuenta. Se ocultan las campañas pausadas de hace más de un año que no gastaron nada en el mes.
+- **Ingresos recurrentes:** suscripciones de MercadoPago (`/preapproval/search`). Solo las `authorized` suman al MRR; el monto se normaliza a un mes según la frecuencia. ARR = MRR × 12. El producto sale del motivo de la suscripción ("eterlab. …" o "Otro"). Las suscripciones de productos dados de baja no se listan ni suman; si alguna sigue activa en MercadoPago, el panel avisa para cancelarla.
+- **Ads:** campañas de Meta de las cuentas publicitarias de `META_AD_ACCOUNT_IDS`, con el gasto del mes y el histórico. Sin cuentas cargadas, la sección queda vacía y en cero. El producto sale del nombre de la campaña y, si no lo dice, de la cuenta. Se ocultan las campañas pausadas de hace más de un año que no gastaron nada en el mes.
 - Cada moneda se muestra por separado, sin conversiones. Caché de 5 minutos, y si una fuente falla la otra se sigue mostrando.
 
 | Variable | Qué es |
 | --- | --- |
 | `MP_ACCESS_TOKEN` | Access Token de producción de la app de MercadoPago `eterlab-admin` |
-| `META_ADS_TOKEN` | token de un usuario del sistema del Business Manager de Nodo, con `ads_read` |
-| `META_AD_ACCOUNT_IDS` | opcional; por defecto `287949821825872,2517150942110792` (nodo ARS y nodo USD) |
+| `META_ADS_TOKEN` | token de un usuario del sistema del Business Manager de las cuentas, con `ads_read` |
+| `META_AD_ACCOUNT_IDS` | ids de las cuentas publicitarias, separados por coma; sin esta variable no se leen campañas |
 | `META_GRAPH_VERSION` | opcional; por defecto `v23.0` |
 
 Setup local (escribe en `.env.local`, que está en `.gitignore`):

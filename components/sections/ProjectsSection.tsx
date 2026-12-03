@@ -21,8 +21,8 @@ const EASE: [number, number, number, number] = [0.76, 0, 0.24, 1];
 // Set to false when the project is launched.
 const MOONLIGHT_COMING_SOON = true;
 
-/** Cards sit side by side, so each one only ever needs a third of the row. */
-const CARD_SIZES = "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw";
+/** Cards sit side by side from tablet up, so each one only ever needs half the row. */
+const CARD_SIZES = "(min-width: 640px) 50vw, 100vw";
 
 export default function ProjectsSection({ lang }: Props) {
   const c = COPY[lang];
@@ -76,17 +76,6 @@ const cards = useMemo(
       url: "https://moonlightwebdesigns.com/",
       cta: c.projects.cards.moonlight.ctaSecondary,
       comingSoon: false, // Set to MOONLIGHT_COMING_SOON when the project is launched.
-    },
-    {
-      key: "nodo",
-      title: "nodo",
-      badge: c.projects.cards.nodo.badge,
-      desc: c.projects.cards.nodo.desc,
-      preview: "/work/previews/nodo",
-      previewPoster: "/work/previews/nodo-poster.jpg",
-      url: "https://nodoar.app",
-      cta: c.projects.cards.nodo.ctaSecondary,
-      comingSoon: false,
     },
   ],
   [c]
@@ -150,9 +139,9 @@ const cards = useMemo(
           </Reveal>
         </div>
 
-        {/* cards — one row of three on desktop so the whole set is visible
-            without scrolling; 2-up on tablet and stacked on phones. */}
-        <div className="mt-14 grid gap-6 sm:grid-cols-2 sm:gap-7 lg:grid-cols-3">
+        {/* cards — one row of two from tablet up so the whole set is visible
+            without scrolling; stacked on phones. */}
+        <div className="mt-14 grid gap-6 sm:grid-cols-2 sm:gap-7">
           {cards.map((card, idx) => (
             <ProjectCard key={card.key} card={card} idx={idx} overlay={c.projects.cards.moonlight.overlay} />
           ))}

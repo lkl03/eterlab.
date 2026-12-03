@@ -6,7 +6,7 @@ import { useReducedMotion } from "framer-motion";
 
 type Props = {
   /**
-   * Basename of the capture, without extension — e.g. "/work/previews/nodo".
+   * Basename of the capture, without extension — e.g. "/work/previews/promptea".
    * The component looks for `${video}.webm` and `${video}.mp4`.
    * Leave undefined to fall back to the static poster only.
    */

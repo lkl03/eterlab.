@@ -7,12 +7,11 @@ import type { Campaign, FinancePayload, Product, Subscription } from "../../lib/
 import { CARD, EASE, ViewHeader, daysUntil, fmtDate, inDays, money, relTime, useNow, type ViewProps } from "./ui";
 
 const PRODUCTS: Record<Product, { label: string; color: string }> = {
-  nodo: { label: "nodo", color: "rgb(15,118,110)" },
   eterlab: { label: "eterlab.", color: "rgb(138,180,255)" },
   otro: { label: "Otro", color: "rgba(33,33,33,0.35)" },
 };
 
-const PRODUCT_ORDER: Product[] = ["eterlab", "nodo", "otro"];
+const PRODUCT_ORDER: Product[] = ["eterlab", "otro"];
 
 /** 0.04303 → "4,3 %" */
 const pct = (rate: number) => `${(rate * 100).toLocaleString("es-AR", { maximumFractionDigits: 2 })}%`;
@@ -197,6 +196,14 @@ function FinanceKpis({ data }: { data: FinancePayload }) {
 function Revenue({ mp }: { mp: FinancePayload["mp"] }) {
   return (
     <Section title="Ingresos recurrentes" subtitle="Suscripciones de MercadoPago" icon={<Repeat className="h-3.5 w-3.5" />} delay={0.12}>
+      {mp.status === "ok" && mp.discontinuedActive > 0 && (
+        <Notice className="mx-5 mb-5 sm:mx-6">
+          {mp.discontinuedActive === 1
+            ? "Queda 1 suscripción de nodo activa"
+            : `Quedan ${mp.discontinuedActive} suscripciones de nodo activas`}{" "}
+          en MercadoPago. No suman al MRR, pero se les sigue cobrando: cancelalas desde MercadoPago.
+        </Notice>
+      )}
       {mp.status !== "ok" ? (
         <SourceProblem
           status={mp.status}
@@ -205,7 +212,7 @@ function Revenue({ mp }: { mp: FinancePayload["mp"] }) {
           hint="Usá el Access Token de producción de la app de MercadoPago del admin."
         />
       ) : mp.subscriptions.length === 0 ? (
-        <p className="px-5 py-10 text-center text-sm text-ink/45 sm:px-6">Todavía no hay suscripciones en MercadoPago.</p>
+        <p className="px-5 py-10 text-center text-sm text-ink/45 sm:px-6">No hay suscripciones en MercadoPago.</p>
       ) : (
         <>
           {mp.revenue.map((r) => (
@@ -371,8 +378,12 @@ function Ads({ meta }: { meta: FinancePayload["meta"] }) {
           status={meta.status}
           source="Meta Ads"
           envVar="META_ADS_TOKEN"
-          hint="Generá un token de usuario del sistema con permiso ads_read en el Business Manager de Nodo."
+          hint="Generá un token de usuario del sistema con permiso ads_read en el Business Manager de las cuentas publicitarias."
         />
+      ) : meta.accounts.length === 0 ? (
+        <p className="px-5 pb-10 pt-4 text-center text-sm text-ink/45 sm:px-6">
+          No hay cuentas publicitarias cargadas. Para ver campañas, sumá sus ids a META_AD_ACCOUNT_IDS en Vercel.
+        </p>
       ) : (
         <>
           <div className="grid gap-4 px-5 pb-5 sm:px-6 md:grid-cols-2">

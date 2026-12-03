@@ -55,11 +55,6 @@ type Copy = {
         comingSoon: string;
         overlay: string;
       };
-      nodo: {
-        badge: string;
-        desc: string;
-        ctaSecondary: string;
-      };
     };
   };
 
@@ -266,11 +261,6 @@ export const COPY: Record<Lang, Copy> = {
           comingSoon: BUTTONS.en.comingSoon,
           overlay: BUTTONS.en.comingSoon,
         },
-        nodo: {
-          badge: "business management software",
-          desc: "The online system to run your business: contacts, operations, stock and orders — centralized in one place.",
-          ctaSecondary: BUTTONS.en.visitSite,
-        },
       },
     },
 
@@ -441,11 +431,6 @@ export const COPY: Record<Lang, Copy> = {
           ctaSecondary: BUTTONS.es.visitSite,
           comingSoon: BUTTONS.es.comingSoon,
           overlay: BUTTONS.es.comingSoon,
-        },
-        nodo: {
-          badge: "software de gestión",
-          desc: "El sistema online para ordenar tu negocio: contactos, operaciones, stock y pedidos, centralizados en un solo lugar.",
-          ctaSecondary: BUTTONS.es.visitSite,
         },
       },
     },
